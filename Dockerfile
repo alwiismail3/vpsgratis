@@ -1,20 +1,18 @@
-FROM ubuntu:22.04
-ENV DEBIAN_FRONTEND=noninteractive
+FROM alpine:latest
 
-RUN apt update && apt install -y --no-install-recommends \
-    openssh-server curl wget unzip && rm -rf /var/lib/apt/lists/*
+RUN apk update && apk add --no-cache openssh curl wget unzip
 
 # Pasang Ngrok
-RUN curl -s https://ngrok.com/downloads/v3.10.1/ngrok-v3.10.1-linux-amd64.zip -o ngrok.zip \
-    && unzip ngrok.zip -d /usr/local/bin/ && rm ngrok.zip
+RUN curl -s https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz -o ngrok.tgz \
+    && tar -xzf ngrok.tgz -C /usr/local/bin \
+    && rm ngrok.tgz
 
 # Konfigurasi SSH
-RUN mkdir /var/run/sshd
+RUN mkdir -p /var/run/sshd /root/.ssh
 RUN echo 'root:123456' | chpasswd
-RUN sed -i 's/PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
 RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
 
 EXPOSE 22
 
-CMD /usr/sbin/sshd -D & ngrok tcp 22 --authtoken ${NGROK_TOKEN} --region ap
-
+CMD sh -c "/usr/sbin/sshd -D & ngrok tcp 22 --authtoken ${NGROK_TOKEN} --region ap"
