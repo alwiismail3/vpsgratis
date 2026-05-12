@@ -1,0 +1,12 @@
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[service]
+name = "vps-gratis"
+version = "1.0.0"
+description = "VPS Gratis Tanpa Error"
+
+[env]
+PORT = "22"
+
